@@ -63,6 +63,7 @@ textarea{width:100%;padding:10px;border:1px solid var(--line);border-radius:10px
 <div class="login" id="login"><div class="lbox"><h1>اشتراكات الشبكات</h1><div style="color:var(--muted);font-size:14px">تسجيل الدخول</div><input id="lUser" placeholder="اليوزر" autocomplete="off" inputmode="numeric"><input id="lPass" type="password" placeholder="الباسورد" autocomplete="off" inputmode="numeric"><div id="lErr"></div><button id="loginBtn">دخول</button></div></div>
 <main>
 <h1>اشتراكات الشبكات</h1>
+<div class="muted" id="ver" style="margin:-6px 0 10px">الإصدار 1.0</div>
 
 <section id="pAdd">
 <h2 id="addTitle">إضافة عميل</h2>
@@ -74,10 +75,6 @@ textarea{width:100%;padding:10px;border:1px solid var(--line);border-radius:10px
 <label>تاريخ التجديد</label><input type="date" id="fDate">
 <div class="muted" style="margin-top:6px">مدة الاشتراك 30 يوم.</div>
 <label>اسم الشبكة</label><input id="fNet">
-<div class="two">
-<div><label>اليوزر</label><input id="fUser" autocomplete="off"></div>
-<div><label>الباسورد</label><input id="fPass" autocomplete="off"></div>
-</div>
 <div id="dupMsg"></div>
 <div class="acts" style="margin-top:14px"><button id="saveBtn">حفظ</button><button id="cancelBtn" class="ghost hide">إلغاء التعديل</button></div>
 </div>
@@ -154,19 +151,19 @@ if(!token){if(!auto)syMsg("سجّل الدخول الأول");return}
 syMsg("بيحدّث...");
 api({action:"list"}).then(function(j){
 if(!j.ok){if(j.error==="auth"){saveToken("");showLogin();syMsg("الجلسة انتهت، سجّل الدخول تاني")}else syMsg(j.message||"حصلت مشكلة");return}
-clients=(j.items||[]).map(function(x){return{id:x.id,name:x.name,phone:x.phone,serial:x.serial,soft:x.soft,date:x.date,days:+x.days||30,net:x.net,user:x.user,pass:x.pass,createdAt:x.createdAt}});
+clients=(j.items||[]).map(function(x){return{id:x.id,name:x.name,phone:x.phone,serial:x.serial,soft:x.soft,date:x.date,days:+x.days||30,net:x.net,createdAt:x.createdAt}});
 cache();syMsg("متزامن ✓ "+nowT());render()})
 .catch(function(){syMsg("مش قادر أوصل للسيرفر. اللي على الشاشة آخر نسخة محفوظة.");render()})}
 
 /* الإضافة والتعديل */
 function resetForm(){
 editId=null;$("addTitle").textContent="إضافة عميل";$("cancelBtn").classList.add("hide");$("dupMsg").innerHTML="";
-["fName","fPhone","fSerial","fNet","fUser","fPass"].forEach(function(i){$(i).value=""});
+["fName","fPhone","fSerial","fNet"].forEach(function(i){$(i).value=""});
 $("fDate").value=fmt(new Date());$("fSoft").value=""}
 function startEdit(c){
 editId=c.id;$("addTitle").textContent="تعديل بيانات العميل";$("cancelBtn").classList.remove("hide");$("dupMsg").innerHTML="";
 $("fName").value=c.name;$("fPhone").value=c.phone;$("fSerial").value=c.serial;$("fDate").value=c.date;
-$("fNet").value=c.net;$("fUser").value=c.user;$("fPass").value=c.pass;$("fSoft").value=c.soft||"";page("add")}
+$("fNet").value=c.net;$("fSoft").value=c.soft||"";page("add")}
 $("cancelBtn").onclick=function(){resetForm();page("list")};
 var sf=$("fSoft");sf.appendChild(new Option("اختار السنة",""));for(var y=new Date().getFullYear()+1;y>=2008;y--)sf.appendChild(new Option(String(y),String(y)));
 function same(a,b){return a&&b&&a.replace(/\s/g,"")===b.replace(/\s/g,"")}
@@ -174,12 +171,12 @@ function pushItem(o,done){
 api({action:"save",item:o}).then(function(j){
 if(!j.ok){$("dupMsg").innerHTML="";var m=el("div","msg",j.message||"مش قادر أحفظ. جرب تاني.");$("dupMsg").appendChild(m);return}
 var it=j.item;var i=-1;for(var k=0;k<clients.length;k++){if(clients[k].id===it.id){i=k;break}}
-var rec={id:it.id,name:it.name,phone:it.phone,serial:it.serial,soft:it.soft,date:it.date,days:+it.days||30,net:it.net,user:it.user,pass:it.pass,createdAt:it.createdAt};
+var rec={id:it.id,name:it.name,phone:it.phone,serial:it.serial,soft:it.soft,date:it.date,days:+it.days||30,net:it.net,createdAt:it.createdAt};
 if(i>-1)clients[i]=rec;else clients.push(rec);
 cache();syMsg("اتحفظ ✓ "+nowT());if(done)done()})
 .catch(function(){$("dupMsg").innerHTML="";var m=el("div","msg","مش قادر أوصل للسيرفر. البيانات ماحفظتش. جرب تاني.");$("dupMsg").appendChild(m)})}
 $("saveBtn").onclick=function(){
-var o={name:$("fName").value.trim(),phone:$("fPhone").value.trim(),serial:$("fSerial").value.trim(),date:$("fDate").value||fmt(new Date()),days:30,net:$("fNet").value.trim(),soft:$("fSoft").value,user:$("fUser").value.trim(),pass:$("fPass").value};
+var o={name:$("fName").value.trim(),phone:$("fPhone").value.trim(),serial:$("fSerial").value.trim(),date:$("fDate").value||fmt(new Date()),days:30,net:$("fNet").value.trim(),soft:$("fSoft").value};
 if(!o.name){$("fName").focus();return}
 $("dupMsg").innerHTML="";
 if(editId){o.id=editId;var old=null;clients.forEach(function(c){if(c.id===editId)old=c});
@@ -217,11 +214,7 @@ info.appendChild(field("الشبكة",c.net));
 info.appendChild(field("نسخة السوفت",c.soft));
 info.appendChild(field("تاريخ التجديد",c.date));
 info.appendChild(field("ينتهي في",fmt(endOf(c))));
-info.appendChild(field("اليوزر",c.user));
-var pd=el("div");pd.appendChild(el("span","","الباسورد"));
-var pv=el("a","","••••");pv.style.cursor="pointer";
-pv.onclick=function(){pv.textContent=pv.textContent==="••••"?(c.pass||"-"):"••••"};
-pd.appendChild(pv);info.appendChild(pd);card.appendChild(info);
+card.appendChild(info);
 var acts=el("div","acts");
 var r=el("button","sm green","تجديد");r.onclick=function(){renewId=renewId===c.id?null:c.id;render()};
 var e=el("button","sm ghost","تعديل");e.onclick=function(){startEdit(c)};
@@ -244,7 +237,7 @@ p.appendChild(d1);
 var nt=el("div","muted","التجديد 30 يوم.");nt.style.marginTop="6px";p.appendChild(nt);
 var ok=el("button","sm","تأكيد التجديد");ok.style.marginTop="10px";
 ok.onclick=function(){
-var upd={id:c.id,name:c.name,phone:c.phone,serial:c.serial,soft:c.soft,date:di.value||fmt(new Date()),days:30,net:c.net,user:c.user,pass:c.pass,createdAt:c.createdAt};
+var upd={id:c.id,name:c.name,phone:c.phone,serial:c.serial,soft:c.soft,date:di.value||fmt(new Date()),days:30,net:c.net,createdAt:c.createdAt};
 ok.disabled=true;ok.textContent="بيحفظ...";
 pushItem(upd,function(){renewId=null;render()})};
 p.appendChild(ok);card.appendChild(p)}
@@ -261,12 +254,12 @@ var i=0,n=0;
 (function next(){
 if(i>=a.length){restoring=false;t.value="";t.classList.add("hide");m.textContent="اتسترجع "+n+" عميل.";refresh(false);return}
 var x=a[i++];if(!x||!x.name){next();return}
-api({action:"save",item:{id:x.id,name:x.name,phone:x.phone,serial:x.serial,soft:x.soft,date:x.date,days:30,net:x.net,user:x.user,pass:x.pass,createdAt:x.createdAt}})
+api({action:"save",item:{id:x.id,name:x.name,phone:x.phone,serial:x.serial,soft:x.soft,date:x.date,days:30,net:x.net,createdAt:x.createdAt}})
 .then(function(){n++;next()}).catch(function(){m.textContent="وقف عند "+n+" عميل. اتأكد من النت وجرب تاني."})})()};
 
 $("q").oninput=render;$("flt").onchange=render;
 resetForm();
-if(token){api({action:"list"}).then(function(j){if(j&&j.ok){$("login").classList.add("hide");clients=(j.items||[]).map(function(x){return{id:x.id,name:x.name,phone:x.phone,serial:x.serial,soft:x.soft,date:x.date,days:+x.days||30,net:x.net,user:x.user,pass:x.pass,createdAt:x.createdAt}});cache();syMsg("متزامن ✓ "+nowT())}else{saveToken("");showLogin()}}).catch(function(){showLogin()})}
+if(token){api({action:"list"}).then(function(j){if(j&&j.ok){$("login").classList.add("hide");clients=(j.items||[]).map(function(x){return{id:x.id,name:x.name,phone:x.phone,serial:x.serial,soft:x.soft,date:x.date,days:+x.days||30,net:x.net,createdAt:x.createdAt}});cache();syMsg("متزامن ✓ "+nowT())}else{saveToken("");showLogin()}}).catch(function(){showLogin()})}
 if('serviceWorker' in navigator){var regSW=function(){navigator.serviceWorker.register('sw.js').catch(function(){})};if(document.readyState==='complete'){regSW()}else{addEventListener('load',regSW)}}
 </script>
 </body>
