@@ -270,7 +270,7 @@ api({action:"save",item:{id:x.id,name:x.name,phone:x.phone,serial:x.serial,soft:
 $("q").oninput=render;$("flt").onchange=render;
 resetForm();
 if(token){api({action:"list"}).then(function(j){if(j&&j.ok){$("login").classList.add("hide");clients=(j.items||[]).map(function(x){return{id:x.id,name:x.name,phone:x.phone,serial:x.serial,soft:x.soft,date:x.date,months:+x.months||0,net:x.net,user:x.user,pass:x.pass,createdAt:x.createdAt}});cache();syMsg("متزامن ✓ "+nowT())}else{saveToken("");showLogin()}}).catch(function(){showLogin()})}
-if('serviceWorker' in navigator){addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}
+if('serviceWorker' in navigator){var regSW=function(){navigator.serviceWorker.register('sw.js').catch(function(){})};if(document.readyState==='complete'){regSW()}else{addEventListener('load',regSW)}}
 </script>
 </body>
 </html>
