@@ -72,7 +72,7 @@ textarea{width:100%;padding:10px;border:1px solid var(--line);border-radius:10px
 <label>رقم الموبايل</label><input id="fPhone" inputmode="tel">
 <label>سيريال الريسيفر</label><input id="fSerial">
 <label>نسخة سوفت الريسيفر (السنة)</label><select id="fSoft"></select>
-<label>تاريخ التجديد</label><input type="date" id="fDate">
+<label>تاريخ الاشتراك</label><input type="date" id="fDate">
 <div class="muted" style="margin-top:6px">مدة الاشتراك 30 يوم.</div>
 <label>اسم الشبكة</label><input id="fNet">
 <div id="dupMsg"></div>
@@ -212,7 +212,7 @@ var info=el("div","info");
 info.appendChild(field("سيريال الريسيفر",c.serial));
 info.appendChild(field("الشبكة",c.net));
 info.appendChild(field("نسخة السوفت",c.soft));
-info.appendChild(field("تاريخ التجديد",c.date));
+info.appendChild(field("تاريخ الاشتراك",c.date));
 info.appendChild(field("ينتهي في",fmt(endOf(c))));
 card.appendChild(info);
 var acts=el("div","acts");
@@ -231,8 +231,8 @@ if(c.phone){var a=el("a","");a.href="tel:"+c.phone;a.appendChild(el("button","sm
 card.appendChild(acts);
 if(renewId===c.id){
 var p=el("div","renew");
-var d1=el("div");d1.appendChild(el("label","","يبدأ التجديد من"));d1.lastChild.style.cssText="font-size:12px;color:var(--muted)";
-var di=el("input");di.type="date";di.value=left(c)>0?fmt(endOf(c)):fmt(new Date());d1.appendChild(di);
+var d1=el("div");d1.appendChild(el("label","","تاريخ الاشتراك الجديد"));d1.lastChild.style.cssText="font-size:12px;color:var(--muted)";
+var di=el("input");di.type="date";var nd=parse(c.date);nd.setDate(nd.getDate()+30);di.value=fmt(nd);d1.appendChild(di);
 p.appendChild(d1);
 var nt=el("div","muted","التجديد 30 يوم.");nt.style.marginTop="6px";p.appendChild(nt);
 var ok=el("button","sm","تأكيد التجديد");ok.style.marginTop="10px";
